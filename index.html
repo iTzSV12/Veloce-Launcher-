@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veloce Launcher™ — Lightweight Minecraft Launcher</title>
+  <style>
+    :root {
+      --bg: #040504;
+      --card: #0b0f0d;
+      --border: rgba(46, 229, 138, 0.25);
+      --border-hover: rgba(46, 229, 138, 0.78);
+      --accent: #2ee58a;
+      --accent-dark: #18b868;
+      --accent-text: #04140c;
+      --accent-glow: rgba(46, 229, 138, 0.4);
+      --text: #ffffff;
+      --muted: #9aa39f;
+      --pill-bg: #111614;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-dots {
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(46, 229, 138, 0.12) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sq {
+      position: absolute;
+      border-radius: 3px;
+      opacity: 0.75;
+      will-change: transform;
+    }
+
+    .sq.green {
+      background: linear-gradient(135deg, #3df59b, #149956);
+      box-shadow: 0 0 18px rgba(46, 229, 138, 0.45);
+    }
+
+    .sq.white {
+      background: #e8ecea;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+    }
+
+    .sq1 { width: 22px; height: 22px; top: 32%; left: 10%; animation: floatA 11s ease-in-out infinite; }
+    .sq2 { width: 10px; height: 10px; top: 55%; left: 18%; animation: floatB 9s ease-in-out infinite; }
+    .sq3 { width: 24px; height: 24px; top: 44%; right: 9%; animation: floatB 12s ease-in-out infinite; }
+    .sq4 { width: 11px; height: 11px; top: 68%; right: 20%; animation: floatA 8.5s ease-in-out infinite; }
+    .sq5 { width: 14px; height: 14px; top: 20%; right: 26%; animation: floatC 10s ease-in-out infinite; }
+    .sq6 { width: 8px; height: 8px; top: 76%; left: 32%; animation: floatC 7.5s ease-in-out infinite; }
+
+    @keyframes floatA {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50% { transform: translate3d(14px, -24px, 0) rotate(12deg); }
+    }
+
+    @keyframes floatB {
+      0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50% { transform: translate3d(-16px, 22px, 0) rotate(-14deg); }
+    }
+
+    @keyframes floatC {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(10px, 18px, 0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(4, 5, 4, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(46, 229, 138, 0.1);
+    }
+
+    .nav-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .logo-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #07140d;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .pill-switch {
+      display: inline-flex;
+      background: var(--pill-bg);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(46, 229, 138, 0.14);
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    nav.links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.88rem;
+    }
+
+    nav.links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    nav.links a:hover {
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text) !important;
+      font-weight: 700;
+      padding: 11px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      display: inline-block;
+    }
+
+    .btn-primary:hover {
+      background: #48f59f;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 20, 18, 0.9);
+      color: var(--text) !important;
+      font-weight: 600;
+      padding: 11px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid rgba(46, 229, 138, 0.28);
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      display: inline-block;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: rgba(46, 229, 138, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .nav-dl {
+      padding: 8px 18px;
+      font-size: 0.88rem;
+    }
+
+    main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 96px 24px;
+      text-align: center;
+    }
+
+    .hero {
+      padding-top: 120px;
+      padding-bottom: 110px;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 6vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+      text-shadow: 0 0 38px rgba(46, 229, 138, 0.35);
+    }
+
+    .hero-title .tm {
+      font-size: 0.45em;
+      vertical-align: super;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      color: #c5ceca;
+      font-size: 1.12rem;
+      max-width: 560px;
+      margin: 0 auto 30px;
+      line-height: 1.5;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .hero-credit {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .hero-credit strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    h2 {
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 580px;
+      margin: 0 auto 48px;
+      line-height: 1.5;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+      text-align: left;
+    }
+
+    .card {
+      background: rgba(11, 15, 13, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      will-change: transform;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-hover);
+      box-shadow: 0 12px 30px rgba(46, 229, 138, 0.12);
+    }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(46, 229, 138, 0.1);
+      border: 1px solid rgba(46, 229, 138, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      margin-bottom: 20px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .card h3 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(46, 229, 138, 0.12);
+      border: 1px solid rgba(46, 229, 138, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .download-tabs {
+      display: inline-flex;
+      background: var(--pill-bg);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(46, 229, 138, 0.14);
+      margin-bottom: 36px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .release-box {
+      max-width: 540px;
+      margin: 0 auto;
+      background: rgba(11, 15, 13, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .release-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(46, 229, 138, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .release-desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .comment-form {
+      max-width: 540px;
+      margin: 0 auto 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .comment-form input,
+    .comment-form textarea {
+      background: rgba(11, 15, 13, 0.92);
+      border: 1px solid rgba(46, 229, 138, 0.16);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .comment-form input:focus,
+    .comment-form textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(46, 229, 138, 0.15);
+    }
+
+    .comment-list {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .empty-comments {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .comment-item {
+      background: rgba(11, 15, 13, 0.92);
+      border: 1px solid rgba(46, 229, 138, 0.12);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .comment-author {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+
+    .comment-text {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(46, 229, 138, 0.08);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-dots"></div>
+  <div class="particles" aria-hidden="true">
+    <div class="sq green sq1"></div>
+    <div class="sq white sq2"></div>
+    <div class="sq green sq3"></div>
+    <div class="sq white sq4"></div>
+    <div class="sq green sq5"></div>
+    <div class="sq white sq6"></div>
+  </div>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand-group">
+        <a href="#home" class="logo">
+          <span class="logo-icon">V</span>
+          <span>Veloce Launcher™</span>
+        </a>
+        <div class="pill-switch" id="editionSwitch">
+          <button class="pill-btn active" data-edition="python">Python</button>
+          <button class="pill-btn" data-edition="lite">Lite EXE</button>
+        </div>
+      </div>
+
+      <nav class="links">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#comments">Comments</a>
+        <a href="#download" class="btn-primary nav-dl">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="reveal">
+        <h1 class="hero-title">Veloce Launcher<span class="tm">™</span></h1>
+        <p class="hero-sub">
+          A Python-based lightweight Minecraft launcher built to run smoothly on older CPUs.
+        </p>
+        <div class="hero-actions">
+          <a href="#download" class="btn-primary">Download Veloce™</a>
+          <a href="#how-it-works" class="btn-secondary">See How It Works</a>
+        </div>
+        <p class="hero-credit">Made entirely by <strong>iTzSV12</strong></p>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="reveal">
+        <h2>Launch without the lag</h2>
+        <p class="subtitle">
+          Veloce Launcher™ skips heavy browser-based launcher bloat so older hardware stays responsive.
+        </p>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card reveal">
+          <div class="card-icon">⚡</div>
+          <h3>Ultra-lightweight footprint</h3>
+          <p>Takes only a few megabytes on disk and stays out of the way so your system focuses on running Minecraft.</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-icon">&lt;/&gt;</div>
+          <h3 id="card2Title">Written in Python</h3>
+          <p id="card2Desc">Veloce Launcher™ v1.0 is built from scratch in Python with no heavy Electron or web-wrapper overhead.</p>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-icon">🖥</div>
+          <h3>Runs great on older CPUs</h3>
+          <p>Engineered for fast startup and smooth menus even on older processors, with smart render and memory controls built in.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="reveal">
+        <h2>See How It Works</h2>
+        <p class="subtitle">
+          Simple setup with Ely.by skin integration, offline protection, and direct Fabric &amp; Vanilla launching.
+        </p>
+      </div>
+
+      <div class="cards-grid">
+        <div class="card reveal">
+          <span class="step-badge">01 • Skins &amp; Accounts</span>
+          <h3>Ely.by &amp; Offline Support</h3>
+          <p>Connect your Ely.by account for custom skins across versions, or play offline with built-in username protection.</p>
+        </div>
+
+        <div class="card reveal">
+          <span class="step-badge">02 • Smart Arguments</span>
+          <h3>Optimized Launch Flags</h3>
+          <p>Automatically passes clean JVM arguments, custom RAM limits, and render distance presets before starting the game.</p>
+        </div>
+
+        <div class="card reveal">
+          <span class="step-badge">03 • Fast Startup</span>
+          <h3>Direct Game Launch</h3>
+          <p>Verifies your version files quickly and boots straight into Vanilla or Fabric without background ads or trackers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="reveal">
+        <h2>Get Veloce Launcher™</h2>
+        <p class="subtitle">Download the latest version of Veloce Launcher™.</p>
+
+        <div class="download-tabs">
+          <button class="tab-btn active" id="tabLatest">Latest</button>
+          <button class="tab-btn" id="tabOlder">Older versions</button>
+        </div>
+
+        <div class="release-box" id="releaseContent">
+          <div class="release-meta">
+            <strong>Veloce Launcher v1.0 (Windows 64-bit)</strong>
+            <span class="badge">Latest • Lightweight Build</span>
+          </div>
+          <p class="release-desc">
+            Includes Ely.by custom skin support, offline account mode, render distance presets, and Fabric / Vanilla launch support.
+          </p>
+          <!-- REPLACE THE HREF BELOW WITH YOUR DIRECT .EXE LINK -->
+          <a href="YOUR_EXE_DOWNLOAD_LINK_HERE" class="btn-primary" style="width: 100%; text-align: center;" download>
+            Download Veloce Launcher.exe
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="comments">
+      <div class="reveal">
+        <h2>Comments</h2>
+        <p class="subtitle">Share feedback, report bugs, or suggest features for the next release.</p>
+
+        <form class="comment-form" id="commentForm">
+          <input type="text" id="commentName" placeholder="Your username" required />
+          <textarea id="commentBody" rows="3" placeholder="Write a comment..." required></textarea>
+          <button type="submit" class="btn-primary">Post Comment</button>
+        </form>
+
+        <div class="comment-list" id="commentList">
+          <p class="empty-comments" id="emptyMsg">No comments yet. Be the first to leave feedback!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Veloce Launcher™ — Made entirely by iTzSV12.
+  </footer>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+    const editionBtns = document.querySelectorAll("#editionSwitch .pill-btn");
+    const card2Title = document.getElementById("card2Title");
+    const card2Desc = document.getElementById("card2Desc");
+
+    editionBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editionBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        if (btn.dataset.edition === "python") {
+          card2Title.textContent = "Written in Python";
+          card2Desc.textContent = "Veloce Launcher™ v1.0 is built from scratch in Python with no heavy Electron or web-wrapper overhead.";
+        } else {
+          card2Title.textContent = "Standalone Windows EXE";
+          card2Desc.textContent = "Packaged into an ultra-small standalone executable that launches instantly with zero setup.";
+        }
+      });
+    });
+
+    const tabLatest = document.getElementById("tabLatest");
+    const tabOlder = document.getElementById("tabOlder");
+    const releaseContent = document.getElementById("releaseContent");
+
+    tabLatest.addEventListener("click", () => {
+      tabLatest.classList.add("active");
+      tabOlder.classList.remove("active");
+      releaseContent.innerHTML = `
+        <div class="release-meta">
+          <strong>Veloce Launcher v1.0 (Windows 64-bit)</strong>
+          <span class="badge">Latest • Lightweight Build</span>
+        </div>
+        <p class="release-desc">
+          Includes Ely.by custom skin support, offline account mode, render distance presets, and Fabric / Vanilla launch support.
+        </p>
+        <a href="YOUR_EXE_DOWNLOAD_LINK_HERE" class="btn-primary" style="width: 100%; text-align: center;" download>
+          Download Veloce Launcher.exe
+        </a>
+      `;
+    });
+
+    tabOlder.addEventListener("click", () => {
+      tabOlder.classList.add("active");
+      tabLatest.classList.remove("active");
+      releaseContent.innerHTML = `
+        <p style="color: var(--muted); padding: 14px 0;">
+          No older versions published yet. v1.0 is the initial release.
+        </p>
+      `;
+    });
+
+    const commentForm = document.getElementById("commentForm");
+    const commentList = document.getElementById("commentList");
+    const emptyMsg = document.getElementById("emptyMsg");
+
+    commentForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("commentName").value.trim();
+      const text = document.getElementById("commentBody").value.trim();
+      if (!name || !text) return;
+
+      if (emptyMsg) emptyMsg.remove();
+
+      const item = document.createElement("div");
+      item.className = "comment-item";
+      item.innerHTML = `<div class="comment-author"></div><div class="comment-text"></div>`;
+      item.querySelector(".comment-author").textContent = name;
+      item.querySelector(".comment-text").textContent = text;
+
+      commentList.prepend(item);
+      commentForm.reset();
+    });
+  </script>
+</body>
+</html>
